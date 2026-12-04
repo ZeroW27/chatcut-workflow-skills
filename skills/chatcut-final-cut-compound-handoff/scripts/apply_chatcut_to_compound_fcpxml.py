@@ -239,6 +239,8 @@ def build(
                 "duration": format_time(duration),
             },
         )
+        if "useAudioSubroles" in template.attrib:
+            clip.set("useAudioSubroles", template.attrib["useAudioSubroles"])
         scale = row["scale"]
         relative_scale = Decimal(1)
         if isinstance(scale, Decimal) and base_scale:

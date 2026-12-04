@@ -62,6 +62,9 @@ def main() -> None:
             "--expect-cuts-only",
         )
         assert_cuts_only(compound_output)
+        compound_root = ET.parse(compound_output / "Info.fcpxml").getroot()
+        compound_cuts = compound_root.findall("./library/event/project/sequence/spine/ref-clip")
+        assert [clip.get("useAudioSubroles") for clip in compound_cuts] == ["1", "1"]
 
         sync_output = temp / "sync-output.fcpxmld"
         run(

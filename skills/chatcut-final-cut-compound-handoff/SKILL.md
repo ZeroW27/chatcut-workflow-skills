@@ -1,6 +1,6 @@
 ---
 name: chatcut-final-cut-compound-handoff
-description: Export an approved ChatCut hard-cut A-roll and rebuild it as a new editable Final Cut Pro FCPXML/FCPXMLD while preserving an existing compound clip, synchronized audio, grades, and resources. Use only for cuts-only ChatCut-to-Final-Cut handoff.
+description: Rebuild approved ChatCut or CheckCut A-roll hard cuts from the DaVinci Resolve XML export (XMEML) as editable Final Cut Pro FCPXML/FCPXMLD while preserving the original compound clip, synchronized audio, grades, and resources.
 ---
 
 # ChatCut 粗剪回挂 Final Cut
@@ -11,7 +11,7 @@ description: Export an approved ChatCut hard-cut A-roll and rebuild it as a new 
 
 需要：
 
-- ChatCut 导出的 Premiere/FCP7 XMEML。
+- ChatCut / CheckCut 的达芬奇选项导出的 `.xml`。已验证的结构是 `xmeml` 根元素和 `project/children/sequence` 下的单源连续口播视频轨。旧版同结构的 XMEML 仍可使用。若只有 `.prproj`，需要同一剪辑的达芬奇 XML 导出。
 - 与代理素材对应的原始 Final Cut `.fcpxml`、`.fcpxmld` 或 `.textClipping`。
 - 新输出路径。原始输入和旧输出必须保留。
 
@@ -22,17 +22,17 @@ description: Export an approved ChatCut hard-cut A-roll and rebuild it as a new 
 - 只迁移保留区间、源入出点、顺序和硬切时间。
 - 忽略 ChatCut XML 中的缩放、位置、速度、关键帧和其他视觉运动信息。
 - 不在新时间线的外层 `ref-clip` 上新增 `adjust-transform`。
-- 原 Final Cut 复合片段内部已有的视频、外录音频、调色、稳定、调整层和时间关系原样保留。
+- 原 Final Cut 复合片段内部已有的视频、外录音频、调色、稳定、调整层和时间关系原样保留。已有复合引用的 `useAudioSubroles` 随切点保留。
 - 从当前输入动态读取 `frameDuration`、格式、尺寸和时间基准；所有时间使用有理数并对齐到当前帧网格。
 - 不修改 `.fcpbundle`，不覆盖输入或旧结果。生成新的输出并停在手动导入前。
 
 ## 路由
 
-1. 先读取两个 XML 的实际结构，再选择脚本。
+1. 先读取两个 XML 的实际结构。核对达芬奇 XML 的 `start/end`、`in/out`、序列与片段的帧率，以及 `file` 引用。确认视频轨连续、只用一个源，并和原 Final Cut 片段的媒体路径或已确认的代理对应关系匹配。当前脚本使用序列的整数 `timebase`。如果序列为 `ntsc=TRUE`、片段使用不同时间基准，或根元素为 `fcpxml`，先核对时间换算与脚本支持。
 2. 原 Final Cut 项目时间线含一个内联 `sync-clip`：运行 `scripts/sync_chatcut_into_fcpxmld.py --cuts-only`，默认生成一个扁平复合片段资源和多个 `ref-clip`。
 3. 原 Final Cut 项目已经是一个 `media` 加一个时间线 `ref-clip`：运行 `scripts/apply_chatcut_to_compound_fcpxml.py --cuts-only`。
 4. 没有可回挂的原 Final Cut 复合片段、且用户接受降级：运行 `scripts/convert_xmeml_to_fcpxml.py --cuts-only`。
-5. 不要凭文件名猜路由；脚本拒绝输入时先核对结构，不要绕过检查。
+5. 转换脚本的 `--chatcut` 参数直接接收达芬奇导出的 XMEML。保留现有帧对齐策略，源入点和时间线切点按目标帧网格取整，片段时长按对齐后的时间线边界计算。若与单独对齐的源出点相差一帧，在报告中记录。
 
 ## 输出与验证
 
