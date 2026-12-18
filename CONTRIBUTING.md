@@ -2,7 +2,7 @@
 
 ## Scope
 
-Keep the two workflow boundaries intact:
+Keep the workflow boundaries intact. The optional final-cut-aroll-captions package attaches reviewed SRT separately from the following two skills:
 
 - `chatcut-a-roll-hard-cut` owns spoken-content selection and natural hard-cut boundaries only.
 - `chatcut-final-cut-compound-handoff` owns cuts-only XML handoff only.

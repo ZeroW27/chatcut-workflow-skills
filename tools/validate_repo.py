@@ -62,6 +62,9 @@ def main() -> None:
         ):
             errors.append(f"Missing or invalid VERSION: {skill_dir}")
 
+        elif f"版本 {version_file.read_text().strip()}" not in entry.read_text().splitlines():
+            errors.append(f"Version mismatch in {entry}")
+
         for path in skill_dir.rglob("*"):
             if not path.is_file():
                 continue

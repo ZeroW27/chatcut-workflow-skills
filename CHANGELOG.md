@@ -2,7 +2,17 @@
 
 All notable changes are recorded per skill. Versions follow Semantic Versioning.
 
-## chatcut-final-cut-compound-handoff (Unreleased)
+## final-cut-aroll-captions 0.1.0 - 2026-12-18
+
+- Add a separate optional Chinese SRT handoff with frame-aligned caption validation and clean fallback.
+
+## chatcut-a-roll-hard-cut 0.1.1 - 2026-12-18
+
+- Check available inputs and report only missing prerequisites before editing.
+
+## chatcut-final-cut-compound-handoff 0.1.1 - 2026-12-18
+
+- Check timeline identity and distinguish the optional caption step from the clean handoff.
 
 - Prefer ChatCut or CheckCut's DaVinci Resolve XML export for cuts-only Final Cut handoffs.
 - Preserve the original compound reference's audio subrole setting on every cut.

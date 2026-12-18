@@ -38,6 +38,28 @@ def assert_cuts_only(path: Path) -> None:
     assert not spine.findall("./*/timeMap")
 
 
+def test_captions(payload: Path) -> None:
+    sys.path.insert(0, str(ROOT / "skills/final-cut-aroll-captions/scripts"))
+    from add_captions import attach
+    raw = (FIXTURES / "cut-captions.srt").read_bytes()
+    root = ET.parse(payload).getroot()
+    before = ET.tostring(root.find("resources"))
+    report = attach(root, raw)
+    assert report["captions"] == 3 and report["cross_cut"] == 1
+    assert ET.tostring(root.find("resources")) == before
+    clips = root.findall("./library/event/project/sequence/spine/ref-clip")
+    assert [len(c.findall("caption")) for c in clips] == [2, 1]
+    assert clips[1].findtext("caption/text/text-style") == "第二段\n下一行"
+    for invalid in (raw.replace(b"02,800", b"00,500"), raw.replace(b"04,000", b"09,000"),
+                    raw.replace(b"01,000", b"00,201")):
+        try:
+            attach(ET.parse(payload).getroot(), invalid)
+        except ValueError:
+            continue
+        raise AssertionError("bad subtitle input accepted")
+    print("caption_roundtrip=ok rejected_bad_inputs=3")
+
+
 def main() -> None:
     chatcut = FIXTURES / "chatcut-cuts.xml"
     compound = FIXTURES / "final-cut-compound.fcpxml"
@@ -62,6 +84,7 @@ def main() -> None:
             "--expect-cuts-only",
         )
         assert_cuts_only(compound_output)
+        test_captions(compound_output / "Info.fcpxml")
         compound_root = ET.parse(compound_output / "Info.fcpxml").getroot()
         compound_cuts = compound_root.findall("./library/event/project/sequence/spine/ref-clip")
         assert [clip.get("useAudioSubroles") for clip in compound_cuts] == ["1", "1"]

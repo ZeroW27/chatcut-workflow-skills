@@ -5,6 +5,10 @@ description: Rebuild approved ChatCut or CheckCut A-roll hard cuts from the DaVi
 
 # ChatCut 粗剪回挂 Final Cut
 
+版本 0.1.1
+
+先核对已确认的 ChatCut 版本、原媒体与对应的 Final Cut 导出副本。缺项一次说明，指出影响和可先完成的步骤。能从指定时间线导出时自行取得达芬奇 XML，避免重复索取。需要剪辑字幕时，记录同一版本并在纯口播验证后交给独立的 final-cut-aroll-captions。当前环境不能执行脚本时说明缺件，不能声称已完成回挂。
+
 ## 使用条件
 
 只在用户已经确认 ChatCut A-roll 粗剪，并明确要求导出或回挂 Final Cut Pro 时使用。这个 Skill 不重新判断口播内容，也不添加任何画面包装。
