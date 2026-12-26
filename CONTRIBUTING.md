@@ -9,6 +9,8 @@ Keep the workflow boundaries intact. The optional final-cut-aroll-captions packa
 
 Do not add visual finishing, motion transfer, B-roll, captions, music, or automatic Final Cut UI operation to either package without first redefining the public contract in a major version.
 
+The Resolve voice package owns independent WAV processing through MCP. Keep project names and media local. Test timing, queue isolation and installation with synthetic inputs.
+
 ## Changes
 
 1. Create a short feature or fix branch.

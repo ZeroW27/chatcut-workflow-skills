@@ -122,6 +122,7 @@ def main() -> None:
         assert_cuts_only(standalone_output)
 
     print("converter_routes=3")
+    print(run(str(ROOT / "tests" / "test_voice.py")).strip())
 
 
 if __name__ == "__main__":

@@ -12,3 +12,5 @@ __pycache__/
 *.wav
 *.aif
 *.aiff
+/skills/davinci-independent-voice-audio/SKILL.before-headsync.md
+/skills/davinci-independent-voice-audio/project.txt

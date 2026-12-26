@@ -68,12 +68,14 @@ def main() -> None:
         for path in skill_dir.rglob("*"):
             if not path.is_file():
                 continue
+            if path.name in {"SKILL.before-headsync.md", "project.txt"}:
+                errors.append(f"Local-only file: {path}")
             if path.suffix == ".py":
                 try:
                     compile(path.read_text(encoding="utf-8"), str(path), "exec")
                 except SyntaxError as exc:
                     errors.append(f"Python syntax error in {path}: {exc}")
-            if path.suffix in {".md", ".py", ".txt", ""}:
+            if path.suffix in {".md", ".py", ".txt", ".yaml", ""}:
                 text = path.read_text(encoding="utf-8")
                 for marker in PRIVATE_MARKERS:
                     if marker in text:
