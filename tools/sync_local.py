@@ -7,7 +7,8 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = ('chatcut-a-roll-hard-cut', 'chatcut-final-cut-compound-handoff', 'final-cut-aroll-captions')
+VOICE = 'davinci-independent-voice-audio'
+NAMES = (VOICE, 'chatcut-a-roll-hard-cut', 'chatcut-final-cut-compound-handoff', 'final-cut-aroll-captions')
 
 
 def files(folder):
@@ -26,22 +27,33 @@ def files(folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true')
+    parser.add_argument('--skill', choices=NAMES, help='Limit checks and installation to one package')
     args = parser.parse_args()
     home = Path.home()
     plan = []
-    for name in NAMES:
+    for name in ([args.skill] if args.skill else NAMES):
         src = ROOT/'skills'/name
-        expected = files(src)
-        for agent in ('.agents', '.claude'):
+        source_files = files(src)
+        expected = source_files
+        if not expected or Path('SKILL.md') not in expected:
+            raise ValueError(f'Incomplete package: {src}')
+        agents = ('.codex',) if name == VOICE else ('.agents', '.claude')
+        for agent in agents:
             dst = home/agent/'skills'/name
             before = files(dst)
+            # Preserve the original local rollback copy without distributing it.
+            local_backup = Path('SKILL.before-headsync.md')
+            if name == VOICE and local_backup in before:
+                if local_backup in expected:
+                    raise ValueError('Local backups cannot be distributed')
+                expected = {**expected, local_backup: before[local_backup]}
             extra = before.keys() - expected.keys()
             if extra:
                 raise ValueError(f'Review local additions in {dst}: {extra}')
             changed = [p for p in expected if expected[p] != before.get(p)]
             print(dst, ', '.join(map(str, changed)) or 'OK')
             if changed:
-                plan.append((src, dst, expected, before, changed))
+                plan.append((src, dst, source_files, expected, before, changed))
     if not args.apply or not plan:
         return
     for command in ('tools/validate_repo.py', 'tests/run_tests.py'):
@@ -49,11 +61,11 @@ def main():
     backup = home/'.local/share/chatcut-workflow-backups'/datetime.now().strftime('%Y%m%d-%H%M%S-%f')
     backup.mkdir(parents=True, exist_ok=False)
     print('Backup:', backup)
-    for src, dst, expected, before, changed in plan:
+    for src, dst, source_files, expected, before, changed in plan:
         if dst.exists():
             shutil.copytree(dst, backup/dst.relative_to(home), symlinks=True)
-    for src, dst, expected, before, changed in plan:
-        if files(dst) != before or files(src) != expected:
+    for src, dst, source_files, expected, before, changed in plan:
+        if files(dst) != before or files(src) != source_files:
             raise RuntimeError(f'Changed during sync: {dst}')
         for rel in changed:
             target = dst/rel

@@ -1,0 +1,10 @@
+interface:
+  display_name: "DaVinci 独立人声音频"
+  short_description: "用 Resolve MCP 逐文件处理人声"
+  default_prompt: "Use $davinci-independent-voice-audio to process these voice audio files independently through DaVinci Resolve MCP."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "davinci_resolve"
+      description: "DaVinci Resolve MCP server"

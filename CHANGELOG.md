@@ -2,6 +2,12 @@
 
 All notable changes are recorded per skill. Versions follow Semantic Versioning.
 
+## davinci-independent-voice-audio 0.1.0 - 2026-12-26
+
+- Package the independent Resolve MCP voice workflow, submission and verification scripts.
+- Preserve head sync and the final partial frame. Keep the project name local.
+- Add scoped installation, backup and verification for the Codex skill.
+
 ## final-cut-aroll-captions 0.1.0 - 2026-12-18
 
 - Add a separate optional Chinese SRT handoff with frame-aligned caption validation and clean fallback.
